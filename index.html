@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseBoard Pro</title>
+    <!-- Modern Bootstrap 5.3 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container-fluid p-0 layout-wrapper">
+    <div class="row g-0 min-vh-100">
+
+        <!-- SIDEBAR -->
+        <aside class="col-lg-2 col-md-3 sidebar d-flex flex-column justify-content-between">
+            <div>
+                <div class="brand">
+                    <span class="live-dot"></span>
+                    <span class="brand-text">PulseBoard</span>
+                </div>
+
+                <div class="list-group list-group-flush px-2">
+                    <a href="#" class="list-group-item list-group-item-action active">
+                        <span class="me-2">📊</span> Overview
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <span class="me-2">🖥</span> Services
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span><span class="me-2">⚠️</span> Alerts</span>
+                        <span class="badge bg-danger rounded-pill px-2">3</span>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <span class="me-2">📜</span> Logs
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <span class="me-2">⚙️</span> Settings
+                    </a>
+                </div>
+            </div>
+            <div class="p-3 text-center sidebar-footer border-top border-secondary border-opacity-10 d-none d-md-block">
+                <small class="text-muted">v2.1.0 · Stable</small>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="col-lg-10 col-md-9 bg-main content-pane">
+            <div class="p-4 container-max">
+
+                <!-- HEADER SECTION -->
+                <header class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom-dash">
+                    <div>
+                        <h1 class="h2 fw-bold tracking-tight mb-1">Infrastructure Overview</h1>
+                        <p class="text-muted mb-0 small-text">
+                            Region: <code class="text-primary-emphasis bg-primary-subtle px-1.5 py-0.5 rounded">ap-south-1</code> · 12 active hosts · Live sync active
+                        </p>
+                    </div>
+
+                    <div class="text-md-end mt-3 mt-md-0 d-flex flex-row flex-md-column align-items-center align-items-md-end justify-content-between gap-3 gap-md-1">
+                        <small id="lastUpdated" class="text-muted d-block order-2 order-md-1">Last updated: Just now</small>
+                        <div class="d-flex gap-2 order-1 order-md-2">
+                            <button id="themeBtn" class="btn btn-action shadow-sm" aria-label="Toggle Theme">
+                                <span class="theme-icon">🌙</span> <span class="d-none d-sm-inline ms-1">Theme</span>
+                            </button>
+                            <button id="refreshBtn" class="btn btn-premium shadow-sm d-flex align-items-center">
+                                <span id="refreshSpinner" class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                                <span>Refresh</span>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- METRICS GRID -->
+                <section id="metricsContainer" class="row g-3 mb-4"></section>
+
+                <!-- LOWER PANELS -->
+                <div class="row g-3">
+                    <!-- SERVICES PANEL -->
+                    <div class="col-lg-7">
+                        <div class="card panel-card shadow-sm h-100">
+                            <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-3">
+                                <h5 class="fw-bold mb-0 text-gradient-heading">Monitored Services</h5>
+                                <span class="badge bg-body-secondary text-body border px-2.5 py-1.5">6 Core App Nodes</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div id="servicesList" class="list-group list-group-flush dynamic-list"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ALERTS PANEL -->
+                    <div class="col-lg-5">
+                        <div class="card panel-card shadow-sm h-100">
+                            <div class="card-header bg-transparent py-3">
+                                <h5 class="fw-bold mb-0 text-gradient-heading">Recent System Incidents</h5>
+                            </div>
+                            <div class="card-body d-flex flex-column gap-3">
+                                <div class="incident-item alert-crit">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <span class="badge bg-danger-subtle text-danger px-2 py-1">CRITICAL</span>
+                                        <small class="text-muted">2 min ago</small>
+                                    </div>
+                                    <p class="mb-0 text-body-emphasis">Disk I/O pressure above 85% on cluster <strong class="code-highlight">db-primary</strong></p>
+                                </div>
+
+                                <div class="incident-item alert-warn">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <span class="badge bg-warning-subtle text-warning-emphasis px-2 py-1">WARNING</span>
+                                        <small class="text-muted">14 min ago</small>
+                                    </div>
+                                    <p class="mb-0 text-body-emphasis">Sudden unpredictable CPU spike caught on <strong class="code-highlight">web-03</strong></p>
+                                </div>
+
+                                <div class="incident-item alert-info">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <span class="badge bg-info-subtle text-info-emphasis px-2 py-1">ROUTINE</span>
+                                        <small class="text-muted">38 min ago</small>
+                                    </div>
+                                    <p class="mb-0 text-body-emphasis">Auto-scaling sequence successfully attached 1 new node</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal fade custom-modal" id="serviceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 id="modalTitle" class="modal-title fw-bold text-gradient-heading">Service Specification</h5>
+                <button class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <span class="text-muted">Target Host Node</span>
+                        <span id="modalHost" class="fw-semibold text-body-emphasis"></span>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <span class="text-muted">Lifecycle State</span>
+                        <span id="modalStatus" class="badge"></span>
+                    </div>
+                    <div class="d-flex justify-content-between border-bottom pb-2">
+                        <span class="text-muted">API Latency Speed</span>
+                        <span id="modalResponse" class="fw-semibold text-primary"></span>
+                    </div>
+                    <div class="d-flex justify-content-between pb-1">
+                        <span class="text-muted">Last Inspection Trace</span>
+                        <span id="modalTime" class="small text-muted"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const metrics = [
+    {title:"CPU COMPUTE LOAD", value:72, label:"Distributed across 12 hyperthreaded cores"},
+    {title:"MEMORY CONSUMPTION", value:58, label:"Allocated: 37.1 GB / Total: 64 GB Pool"},
+    {title:"DISK STORAGE I/O", value:88, label:"Channel bandwidth nearing target limit"},
+    {title:"NETWORK INGRESS", value:34, label:"Active pipeline throughput: 412 Mbps"}
+];
+
+const services = [
+    { name:"api-gateway", host:"web-01", response:"42 ms", status:"Operational" },
+    { name:"auth-service", host:"web-02", response:"61 ms", status:"Operational" },
+    { name:"payments-processor", host:"pay-01", response:"310 ms", status:"Degraded" },
+    { name:"db-primary-replica", host:"db-01", response:"Timeout Exception", status:"Down" },
+    { name:"search-indexer", host:"srch-01", response:"88 ms", status:"Operational" },
+    { name:"cdn-edge-cache", host:"edge-09", response:"19 ms", status:"Operational" }
+];
+
+const getProgressTheme = v => v > 85 ? "bg-danger" : v > 70 ? "bg-warning" : "bg-gradient-success";
+const getStatusBadge = status => status === "Down" ? "bg-danger-subtle text-danger border border-danger-subtle" : status === "Degraded" ? "bg-warning-subtle text-warning-emphasis border border-warning-subtle" : "bg-success-subtle text-success border border-success-subtle";
+
+function renderMetrics() {
+    const container = document.getElementById("metricsContainer");
+    container.innerHTML = metrics.map(m => `
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 panel-card shadow-sm metric-card">
+                <div class="card-body d-flex flex-column justify-content-between p-3.5">
+                    <div>
+                        <div class="metric-title text-uppercase tracking-wider text-muted mb-2">${m.title}</div>
+                        <h3 class="fw-bold tracking-tight mb-2 display-num">${m.value}%</h3>
+                    </div>
+                    <div>
+                        <div class="progress progress-thin mb-2 bg-body-secondary">
+                            <div class="progress-bar ${getProgressTheme(m.value)}" role="progressbar" style="width: ${m.value}%" aria-valuenow="${m.value}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="small-text text-muted text-truncate">${m.label}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderServices() {
+    const list = document.getElementById("servicesList");
+    list.innerHTML = "";
+    services.forEach(service => {
+        const btn = document.createElement("button");
+        btn.className = "list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 border-start-0 border-end-0 border-top-0 custom-list-item";
+        btn.innerHTML = `
+            <div class="d-flex align-items-center gap-2">
+                <div class="service-indicator-dot ${service.status === 'Operational' ? 'dot-on' : service.status === 'Degraded' ? 'dot-warn' : 'dot-off'}"></div>
+                <div>
+                    <div class="fw-semibold text-body-emphasis">${service.name}</div>
+                    <div class="small-text text-muted font-monospace">${service.host}</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="small font-monospace text-secondary">${service.response}</span>
+                <span class="badge ${getStatusBadge(service.status)} px-2.5 py-1.5 rounded-pill small-text fw-medium">${service.status}</span>
+            </div>
+        `;
+        btn.addEventListener("click", () => {
+            document.getElementById("modalTitle").textContent = service.name;
+            document.getElementById("modalHost").textContent = service.host;
+            
+            const statusEl = document.getElementById("modalStatus");
+            statusEl.textContent = service.status;
+            statusEl.className = `badge ${getStatusBadge(service.status)}`;
+            
+            document.getElementById("modalResponse").textContent = service.response;
+            document.getElementById("modalTime").textContent = new Date().toLocaleTimeString();
+            
+            new bootstrap.Modal(document.getElementById("serviceModal")).show();
+        });
+        list.appendChild(btn);
+    });
+}
+
+function displaySkeletons() {
+    document.getElementById("metricsContainer").innerHTML = Array(4).fill(`
+        <div class="col-lg-3 col-md-6">
+            <div class="card panel-card shadow-sm p-3">
+                <div class="placeholder-glow d-flex flex-column gap-2">
+                    <span class="placeholder col-5 rounded"></span>
+                    <span class="placeholder col-8 rounded py-3 my-1"></span>
+                    <span class="placeholder col-12 rounded-pill py-1"></span>
+                    <span class="placeholder col-10 rounded"></span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function refreshDashboard() {
+    document.getElementById("refreshSpinner").classList.remove("d-none");
+    displaySkeletons();
+    
+    setTimeout(() => {
+        metrics.forEach(m => m.value = Math.floor(Math.random() * 35) + 50); // Normalized range
+        renderMetrics();
+        document.getElementById("lastUpdated").textContent = `Last sync: ${new Date().toLocaleTimeString()}`;
+        document.getElementById("refreshSpinner").classList.add("d-none");
+    }, 700);
+}
+
+document.getElementById("refreshBtn").addEventListener("click", refreshDashboard);
+
+document.getElementById("themeBtn").addEventListener("click", () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-bs-theme") === "dark";
+    html.setAttribute("data-bs-theme", isDark ? "light" : "dark");
+    document.querySelector(".theme-icon").textContent = isDark ? "🌙" : "☀️";
+});
+
+// Subtle background sync loop intervals
+setInterval(() => {
+    metrics.forEach(m => m.value = Math.min(100, Math.max(10, m.value + Math.floor(Math.random() * 11) - 5)));
+    renderMetrics();
+    document.getElementById("lastUpdated").textContent = `Auto-synced: ${new Date().toLocaleTimeString()}`;
+}, 8000);
+
+// Initialize Components
+renderMetrics();
+renderServices();
+</script>
+</body>
+</html>
